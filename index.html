@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALD1 採訪</title>
+  <!-- 網頁圖示跟隨 GitHub 帳號 ald1a1mem 的頭像 -->
+  <link rel="icon" href="https://github.com/ald1a1mem.png" type="image/png" />
+  <link rel="apple-touch-icon" href="https://github.com/ald1a1mem.png" />
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --text: #181a1f;
+      --text-sub: #646975;
+      --border: #e5e8ee;
+      --accent: #181a1f;
+      --accent-text: #ffffff;
+      --tag-bg: #eef0f4;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      --shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    /* 頁首 */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 20px 20px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    /* 成員篩選標籤列 */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--text);
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* 主要內容區 */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 22px;
+    }
+
+    /* 採訪小卡片 */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .card-cover-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background: #e9ecf1;
+      overflow: hidden;
+    }
+
+    .card-cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+
+    .card:hover .card-cover-wrap img {
+      transform: scale(1.03);
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    .member-tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--tag-bg);
+      color: var(--text-sub);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--text-sub);
+      font-size: 0.95rem;
+    }
+
+    /* 詳細採訪彈窗 Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 17, 22, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+      animation: modalIn 0.2s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .close-btn {
+      appearance: none;
+      border: none;
+      background: var(--tag-bg);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+
+    .close-btn:hover {
+      background: #dfe3ea;
+    }
+
+    .modal-scroll {
+      padding: 22px 24px 28px;
+      overflow-y: auto;
+    }
+
+    .modal-cover {
+      width: 100%;
+      max-height: 420px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .modal-content {
+      font-size: 0.98rem;
+      color: #252830;
+      white-space: pre-line;
+    }
+
+    .modal-footer {
+      padding: 14px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #fafbfc;
+    }
+
+    /* 手機版微調 */
+    @media (max-width: 600px) {
+      header {
+        padding: 20px 14px 16px;
+      }
+      .brand h1 {
+        font-size: 1.35rem;
+      }
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 14px;
+      }
+      .card-body {
+        padding: 12px;
+      }
+      .card-title {
+        font-size: 0.96rem;
+      }
+      .modal-header, .modal-scroll, .modal-footer {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <img src="https://github.com/ald1a1mem.png" alt="ald1a1mem" />
+      <h1>ALD1 採訪</h1>
+    </div>
+    <nav class="filter-bar" id="filterBar" aria-label="成員標籤篩選"></nav>
+  </header>
+
+  <main>
+    <section class="grid" id="cardGrid"></section>
+  </main>
+
+  <!-- 採訪內容彈窗 -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <button class="close-btn" id="closeModalBtn" aria-label="關閉">&times;</button>
+      </div>
+      <div class="modal-scroll">
+        <img class="modal-cover" id="modalCover" src="" alt="" />
+        <div class="modal-content" id="modalContent"></div>
+      </div>
+      <div class="modal-footer">
+        <div class="card-tags" id="modalTags"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 成員標籤清單
+    const members = ["全部", "俊抒", "ARNO", "LEO", "虔佑", "相沅", "鑫隆", "安信", "相炫"];
+
+    // =========================================
+    // 採訪資料區：之後新增採訪只要在這裡複製貼上即可
+    // 封面圖片請放到 cover 資料夾，路徑寫 ./cover/檔名
+    // =========================================
+    const interviews = [
+      {
+        title: "GQ KOREA",
+        members: ["相炫"],
+        cover: "./cover/1.jpg",
+        content: `Q：ALD1 的忙內有隱藏著什麼出乎意料的反轉魅力嗎？\n相炫：細心 能夠細膩地照顧某個人是我的幸福之一 算是忙內獨有的可靠一面吧？（笑）\n\n​Q：今年的最後一天 你會和誰一起度過什麼樣的時光呢？\n相炫：我大概會和哥哥們一起待在練習室吧？（微笑）
+應該會在熟悉的地方認真地練習舞台\n\n​Q：跨向 1 月 1 日的午夜你會許下什麼願望呢？\n相炫：希望想做的事和該做的事都能欣然且幸福地完成 還有 真心希望我身邊的所有人都不要生病 健健康康的`
+      },
+      
+    ];
+
+    let activeMember = "全部";
+
+    const filterBar = document.getElementById("filterBar");
+    const cardGrid = document.getElementById("cardGrid");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    // 渲染成員篩選按鈕
+    function renderFilters() {
+      filterBar.innerHTML = "";
+      members.forEach(member => {
+        const btn = document.createElement("button");
+        btn.className = `filter-btn ${member === activeMember ? "active" : ""}`;
+        btn.textContent = member;
+        btn.addEventListener("click", () => {
+          activeMember = member;
+          renderFilters();
+          renderCards();
+        });
+        filterBar.appendChild(btn);
+      });
+    }
+
+    // 渲染採訪小卡片
+    function renderCards() {
+      cardGrid.innerHTML = "";
+      const filtered = activeMember === "全部"
+        ? interviews
+        : interviews.filter(item => item.members.includes(activeMember));
+
+      if (filtered.length === 0) {
+        cardGrid.innerHTML = `<div class="empty-state">目前還沒有 <strong>${activeMember}</strong> 的採訪紀錄。</div>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="card-cover-wrap">
+            <img src="${item.cover}" alt="${item.title}" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <h3 class="card-title">${item.title}</h3>
+            <div class="card-tags">
+              ${item.members.map(m => `<span class="member-tag">${m}</span>`).join("")}
+            </div>
+          </div>
+        `;
+        card.addEventListener("click", () => openModal(item));
+        cardGrid.appendChild(card);
+      });
+    }
+
+    // 開啟詳細採訪彈窗
+    function openModal(item) {
+      document.getElementById("modalTitle").textContent = item.title;
+
+      const modalCover = document.getElementById("modalCover");
+      if (item.cover) {
+        modalCover.src = item.cover;
+        modalCover.alt = item.title;
+        modalCover.style.display = "block";
+      } else {
+        modalCover.style.display = "none";
+      }
+
+      document.getElementById("modalContent").textContent = item.content;
+      document.getElementById("modalTags").innerHTML = item.members
+        .map(m => `<span class="member-tag">${m}</span>`)
+        .join("");
+
+      modalBackdrop.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    // 關閉彈窗
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    closeModalBtn.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalBackdrop.classList.contains("open")) closeModal();
+    });
+
+    // 初始化
+    renderFilters();
+    renderCards();
+  </script>
+</body>
+</html>
